@@ -1,3 +1,4 @@
+import { renderSetPrescriptionHtml } from '@/components/reports/setPrescriptionHtml';
 import React, { useState } from 'react';
 import { FileDown, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -50,7 +51,7 @@ function buildBlockHtml(block, blockIndex, libraryMap) {
 
     const exLabel = block.type === 'straight' ? `${i + 1}` : block.type === 'superset' ? `${blockLabel}${i + 1}` : `${i + 1}`;
 
-    const fields = [
+    const fields = renderSetPrescriptionHtml(ex) || [
       ex.sets ? `<span><b>Sets:</b> ${ex.sets}</span>` : null,
       ex.reps ? `<span><b>Reps:</b> ${ex.reps}</span>` : null,
       ex.weight ? `<span><b>Weight:</b> ${ex.weight}</span>` : null,

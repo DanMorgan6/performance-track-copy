@@ -34,8 +34,9 @@ export default function SetPrescriptionEditor({ exercise, onChange }) {
   };
 
   const changeCount = (event) => {
-    const nextCount = Number(event.target.value);
-    if (!Number.isInteger(nextCount) || nextCount < 1 || nextCount > 100) return;
+    const nextCount = getSetCount({ sets: event.target.value }, count);
+    event.target.value = String(nextCount);
+    if (nextCount === count) return;
     const nextRows = individual ? Array.from({ length: nextCount }, (_, index) => rows[index] || shared) : rows;
     save(nextCount, nextRows);
   };
@@ -49,7 +50,21 @@ export default function SetPrescriptionEditor({ exercise, onChange }) {
       <div className="flex flex-wrap items-end gap-2">
         <label className="w-20 space-y-1 text-xs text-slate-600">
           <span>Sets</span>
-          <Input type="number" min={1} max={100} value={count} onChange={changeCount} className="h-8" />
+          <Input
+            key={count}
+            type="number"
+            min={1}
+            max={100}
+            defaultValue={count}
+            onBlur={changeCount}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter') {
+                event.preventDefault();
+                event.currentTarget.blur();
+              }
+            }}
+            className="h-8"
+          />
         </label>
         {individual ? (
           <span className="pb-1.5 text-xs font-medium text-purple-700">Individual sets</span>

@@ -1,3 +1,4 @@
+import { renderSetPrescriptionHtml } from '@/components/reports/setPrescriptionHtml';
 import html2canvas from 'html2canvas';
 import jsPDF from 'jspdf';
 import { base44 } from '@/api/base44Client';
@@ -50,12 +51,12 @@ export const generatePlanPDF = async (planData, phases, patient) => {
                 <th style="padding: 12px; text-align: left; font-weight: bold; color: #374151;">Type</th>
                 <th style="padding: 12px; text-align: left; font-weight: bold; color: #374151;">Exercise</th>
                 <th style="padding: 12px; text-align: center; font-weight: bold; color: #374151;">Sets</th>
-                <th style="padding: 12px; text-align: center; font-weight: bold; color: #374151;">Reps</th>
+                <th style="padding: 12px; text-align: center; font-weight: bold; color: #374151;">Prescription</th>
               </tr>
             </thead>
             <tbody>
-              ${phase.daily_schedule?.map((day, dayIdx) => {
-                const dayExercises = day.exercises || [];
+              ${(phase.daily_schedule || phase.weeks?.[0]?.daily_schedule || []).map((day) => {
+                const dayExercises = day.exercises || (day.blocks || []).flatMap((block) => block.exercises || []);
                 const typeColor = day.type === 'rest' ? '#e5e7eb' : day.type === 'training' ? '#ede9fe' : '#dbeafe';
                 const typeBgColor = day.type === 'rest' ? '#f9fafb' : day.type === 'training' ? '#faf5ff' : '#f0f9ff';
                 

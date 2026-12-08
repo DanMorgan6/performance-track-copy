@@ -1,3 +1,4 @@
+import { renderSetPrescriptionHtml } from '@/components/reports/setPrescriptionHtml';
 import React, { useState } from 'react';
 import { FileDown } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -63,7 +64,7 @@ function renderExerciseLibrarySection(exercises, libraryMap) {
         const merged = { ...libRecord, ...ex };
         const imgUrl = getExerciseImage(merged);
         const description = libRecord.description || ex.description || '';
-        const params = [
+        const params = renderSetPrescriptionHtml(ex) || [
           ex.sets ? `${ex.sets} sets` : null,
           ex.reps ? `${ex.reps} reps` : null,
           ex.weight ? `Load: ${ex.weight}` : null,
@@ -126,7 +127,7 @@ function renderWeekGrid(week, wi) {
                 contentHTML += label ? `<div class="block-label">${label}</div>` : '';
                 contentHTML += `<ul class="day-ex-list">`;
                 exs.forEach(ex => {
-                  const meta = [
+                  const meta = renderSetPrescriptionHtml(ex) || [
                     ex.sets ? `${ex.sets}×${ex.reps || ''}` : null,
                     ex.weight ? ex.weight : null,
                     ex.tempo ? `T:${ex.tempo}` : null,
