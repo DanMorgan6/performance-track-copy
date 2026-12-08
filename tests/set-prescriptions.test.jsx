@@ -1,7 +1,9 @@
 import { Children, isValidElement } from 'react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import SetPrescriptionEditor from '@/components/plan/SetPrescriptionEditor';
 import { describeExerciseSets, getPrescribedLoadKg, getSetPrescription } from '@/lib/setPrescription';
+
+vi.mock('@/lib/utils', () => ({ cn: (...values) => values.filter(Boolean).join(' ') }));
 
 function findControl(tree, predicate) {
   if (!isValidElement(tree)) return undefined;
