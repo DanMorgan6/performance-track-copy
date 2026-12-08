@@ -365,7 +365,8 @@ ${currentUser.full_name}
         description: phase.description,
         duration_weeks: phase.duration_weeks,
         exit_criteria: phase.exit_criteria || [],
-        exercises: phase.exercises || []
+        exercises: phase.exercises || [],
+        weeks: phase.weeks || [],
       }));
 
       // Create template

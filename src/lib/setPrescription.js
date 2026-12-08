@@ -35,3 +35,12 @@ export function describeExerciseSets(exercise) {
   if (rows.length === 1) return [getSetCount(exercise) + ' sets · ' + (describeSetPrescription(rows[0]) || 'No target specified')];
   return rows.map((set, index) => 'Set ' + (index + 1) + ' · ' + (describeSetPrescription(set) || 'No target specified'));
 }
+
+export function getPrescribedLoadKg(exercise, index) {
+  const weight = String(getSetPrescription(exercise, index).weight ?? '').trim();
+  if (!exercise.set_prescriptions?.length) return Number.parseFloat(weight) || 0;
+  const match = weight.match(/^(\d+(?:[.,]\d+)?|\.\d+)\s*(kg|lbs?)?$/i);
+  if (!match) return 0;
+  const load = Number(match[1].replace(',', '.'));
+  return match[2]?.toLowerCase().startsWith('lb') ? Math.round(load * 45.359237) / 100 : load;
+}

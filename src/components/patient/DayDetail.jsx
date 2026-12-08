@@ -1,3 +1,4 @@
+import { describeExerciseSets, getPrescribedLoadKg, getSetCount, getSetPrescription } from '@/lib/setPrescription';
 import React, { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
@@ -100,16 +101,16 @@ export default function DayDetail({ day, dayIndex, currentPhase, plan, onBack, o
   const quickCompleteExercise = (exercise) => {
     const previous = exerciseHistory.find((entry) => entry.exercise_name === exercise.name && entry.date !== dateStr);
     const previousSets = (previous?.working_sets || []).filter((set) => set.completed !== false);
-    const plannedSetCount = Math.max(1, Number(exercise.sets) || 1);
-    const plannedReps = parsePrescriptionReps(exercise.reps);
-    const plannedLoad = Number.parseFloat(exercise.weight) || 0;
-    const workingSets = Array.from({ length: previousSets.length || plannedSetCount }, (_, index) => {
-      const prior = previousSets[index] || previousSets[0];
+    const prescribed = Boolean(exercise.set_prescriptions?.length);
+    const plannedSetCount = getSetCount(exercise);
+    const workingSets = Array.from({ length: prescribed ? plannedSetCount : previousSets.length || plannedSetCount }, (_, index) => {
+      const prior = prescribed ? null : previousSets[index] || previousSets[0];
+      const target = getSetPrescription(exercise, index);
       return {
         set_number: index + 1,
         completed: true,
-        reps: Number(prior?.reps) || plannedReps,
-        external_load: Number(prior?.external_load) || plannedLoad,
+        reps: Number(prior?.reps) || parsePrescriptionReps(target.reps),
+        external_load: Number(prior?.external_load) || getPrescribedLoadKg(exercise, index),
         technique_acceptable: true,
         rom_acceptable: true,
         pain_limited: false,
@@ -282,6 +283,8 @@ export default function DayDetail({ day, dayIndex, currentPhase, plan, onBack, o
         <div className="space-y-3">
           {day.exercises.map((exercise, index) => {
             const isCompleted = completedNames.has(exercise.name);
+            const prescription = describeExerciseSets(exercise);
+            const requiresActuals = exercise.set_prescriptions?.some((set) => set.to_failure || (set.percent_1rm && !set.weight));
             const trackingMode = resolveExerciseTrackingMode(exercise, plan);
             return (
             <div key={index} className={cn(
@@ -325,58 +328,66 @@ export default function DayDetail({ day, dayIndex, currentPhase, plan, onBack, o
 
               {/* Exercise Details */}
               <div className="p-4 space-y-3">
-                {/* Main Parameters */}
-                <div className="grid grid-cols-2 gap-3">
-                  <div className="flex items-center gap-2">
-                    <span className="text-sm text-slate-500">Sets:</span>
-                    <span className="text-lg font-bold text-slate-800">{exercise.sets}</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <span className="text-sm text-slate-500">Reps:</span>
-                    <span className="text-lg font-bold text-slate-800">{exercise.reps}</span>
-                  </div>
-                </div>
+                {prescription.length > 0 ? (
+                  <ul className="space-y-1.5 rounded-lg bg-slate-50 px-3 py-2 text-sm text-slate-700">
+                    {prescription.map((line, index) => <li key={index}>{line}</li>)}
+                  </ul>
+                ) : (
+                  <>
+                    {/* Main Parameters */}
+                    <div className="grid grid-cols-2 gap-3">
+                      <div className="flex items-center gap-2">
+                        <span className="text-sm text-slate-500">Sets:</span>
+                        <span className="text-lg font-bold text-slate-800">{exercise.sets}</span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <span className="text-sm text-slate-500">Reps:</span>
+                        <span className="text-lg font-bold text-slate-800">{exercise.reps}</span>
+                      </div>
+                    </div>
 
-                {/* Additional Parameters */}
-                {(exercise.weight || exercise.hold || exercise.tempo || exercise.duration || exercise.rest || exercise.rpe) && (
-                  <div className="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100">
-                    {exercise.weight && (
-                      <div className="text-sm">
-                        <span className="text-slate-500">Weight:</span>
-                        <span className="ml-2 font-medium text-blue-600">{exercise.weight}</span>
+                    {/* Additional Parameters */}
+                    {(exercise.weight || exercise.hold || exercise.tempo || exercise.duration || exercise.rest || exercise.rpe) && (
+                      <div className="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100">
+                        {exercise.weight && (
+                          <div className="text-sm">
+                            <span className="text-slate-500">Weight:</span>
+                            <span className="ml-2 font-medium text-blue-600">{exercise.weight}</span>
+                          </div>
+                        )}
+                        {exercise.hold && (
+                          <div className="text-sm">
+                            <span className="text-slate-500">Hold:</span>
+                            <span className="ml-2 font-medium text-purple-600">{exercise.hold}</span>
+                          </div>
+                        )}
+                        {exercise.tempo && (
+                          <div className="text-sm">
+                            <span className="text-slate-500">Tempo:</span>
+                            <span className="ml-2 font-medium text-green-600">{exercise.tempo}</span>
+                          </div>
+                        )}
+                        {exercise.duration && (
+                          <div className="text-sm">
+                            <span className="text-slate-500">Duration:</span>
+                            <span className="ml-2 font-medium text-orange-600">{exercise.duration}</span>
+                          </div>
+                        )}
+                        {exercise.rest && (
+                          <div className="text-sm">
+                            <span className="text-slate-500">Rest:</span>
+                            <span className="ml-2 font-medium text-slate-600">{exercise.rest}</span>
+                          </div>
+                        )}
+                        {exercise.rpe && (
+                          <div className="text-sm">
+                            <span className="text-slate-500">RPE:</span>
+                            <span className="ml-2 font-medium text-rose-600">{exercise.rpe}</span>
+                          </div>
+                        )}
                       </div>
                     )}
-                    {exercise.hold && (
-                      <div className="text-sm">
-                        <span className="text-slate-500">Hold:</span>
-                        <span className="ml-2 font-medium text-purple-600">{exercise.hold}</span>
-                      </div>
-                    )}
-                    {exercise.tempo && (
-                      <div className="text-sm">
-                        <span className="text-slate-500">Tempo:</span>
-                        <span className="ml-2 font-medium text-green-600">{exercise.tempo}</span>
-                      </div>
-                    )}
-                    {exercise.duration && (
-                      <div className="text-sm">
-                        <span className="text-slate-500">Duration:</span>
-                        <span className="ml-2 font-medium text-orange-600">{exercise.duration}</span>
-                      </div>
-                    )}
-                    {exercise.rest && (
-                      <div className="text-sm">
-                        <span className="text-slate-500">Rest:</span>
-                        <span className="ml-2 font-medium text-slate-600">{exercise.rest}</span>
-                      </div>
-                    )}
-                    {exercise.rpe && (
-                      <div className="text-sm">
-                        <span className="text-slate-500">RPE:</span>
-                        <span className="ml-2 font-medium text-rose-600">{exercise.rpe}</span>
-                      </div>
-                    )}
-                  </div>
+                  </>
                 )}
 
                 {/* Clinician Notes */}
@@ -396,7 +407,7 @@ export default function DayDetail({ day, dayIndex, currentPhase, plan, onBack, o
                 {trackingMode === 'basic' ? (
                   <div className="space-y-2">
                     <Button
-                      onClick={() => isCompleted ? openExerciseLog(exercise) : quickCompleteExercise(exercise)}
+                      onClick={() => isCompleted || requiresActuals ? openExerciseLog(exercise) : quickCompleteExercise(exercise)}
                       disabled={createExerciseLogMutation.isPending}
                       className={cn(
                         "w-full rounded-xl mt-2",
@@ -406,9 +417,9 @@ export default function DayDetail({ day, dayIndex, currentPhase, plan, onBack, o
                       )}
                     >
                       <CheckCircle className="w-4 h-4 mr-2" />
-                      {isCompleted ? "Completed — adjust details" : "Mark complete"}
+                      {isCompleted ? "Completed — adjust details" : requiresActuals ? "Log Completion" : "Mark complete"}
                     </Button>
-                    {!isCompleted && (
+                    {!isCompleted && !requiresActuals && (
                       <button
                         type="button"
                         onClick={() => openExerciseLog(exercise)}
@@ -506,7 +517,7 @@ export default function DayDetail({ day, dayIndex, currentPhase, plan, onBack, o
 
       {/* Exercise performance log */}
       <Dialog open={showLogDialog} onOpenChange={setShowLogDialog}>
-        <DialogContent className="performance-shell max-w-2xl border-white/10 bg-[#171719] text-white">
+        <DialogContent className="performance-shell max-h-[90dvh] max-w-2xl overflow-y-auto border-white/10 bg-[#171719] text-white">
           <DialogHeader>
             <DialogTitle className="text-white">Log exercise performance</DialogTitle>
           </DialogHeader>

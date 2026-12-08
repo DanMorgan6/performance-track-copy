@@ -1,3 +1,4 @@
+import { describeSetPrescription, getPrescribedLoadKg, getSetCount, getSetPrescription } from '@/lib/setPrescription';
 import React, { useEffect, useRef, useState } from 'react';
 import { CheckCircle2, History, Plus, Trash2 } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
@@ -8,18 +9,22 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { parsePrescriptionReps } from '@/lib/trainingMetrics';
 
-const createSet = (index, exercise) => ({
-  set_number: index + 1,
-  completed: true,
-  reps: parsePrescriptionReps(exercise?.reps),
-  external_load: Number.parseFloat(exercise?.weight) || 0,
-  technique_acceptable: true,
-  rom_acceptable: true,
-  pain_limited: false,
-});
+const createSet = (index, exercise) => {
+  const target = getSetPrescription(exercise, index);
+  return {
+    set_number: index + 1,
+    completed: true,
+    reps: target.to_failure ? 0 : parsePrescriptionReps(target.reps),
+    external_load: getPrescribedLoadKg(exercise, index),
+    technique_acceptable: true,
+    rom_acceptable: true,
+    pain_limited: false,
+  };
+};
 
 export default function StandardExerciseCompletionForm({ exercise, patient, onSubmit, isSaving = false }) {
-  const count = Math.min(10, Math.max(1, Number(exercise?.sets) || 1));
+  const prescribed = Boolean(exercise?.set_prescriptions?.length);
+  const count = prescribed ? getSetCount(exercise) : Math.min(10, getSetCount(exercise));
   const [sets, setSets] = useState(Array.from({ length: count }, (_, index) => createSet(index, exercise)));
   const [painDuring, setPainDuring] = useState(0);
   const [modified, setModified] = useState(false);
@@ -41,7 +46,7 @@ export default function StandardExerciseCompletionForm({ exercise, patient, onSu
   const previousSets = (previous?.working_sets || []).filter((set) => set.completed !== false);
 
   useEffect(() => {
-    if (!previousSets.length || hydrated.current) return;
+    if (prescribed || !previousSets.length || hydrated.current) return;
     hydrated.current = true;
     setSets((current) => current.map((set, index) => {
       const prior = previousSets[index] || previousSets[0];
@@ -51,7 +56,7 @@ export default function StandardExerciseCompletionForm({ exercise, patient, onSu
         external_load: Number(prior.external_load) || 0,
       } : set;
     }));
-  }, [previous]);
+  }, [previous, prescribed]);
 
   const updateSet = (index, field, value) => {
     setSets((current) => current.map((set, itemIndex) => itemIndex === index ? { ...set, [field]: value } : set));
@@ -123,7 +128,7 @@ export default function StandardExerciseCompletionForm({ exercise, patient, onSu
           {isLoading
             ? 'Finding your last entry…'
             : prior
-              ? `Last time: ${previousSets.length} sets × ${Number(prior.reps) || 0} reps · ${Number(prior.external_load) > 0 ? `${prior.external_load} kg` : 'bodyweight'}. Pre-filled below.`
+              ? `Last time: ${previousSets.length} sets × ${Number(prior.reps) || 0} reps · ${Number(prior.external_load) > 0 ? `${prior.external_load} kg` : 'bodyweight'}.`
               : 'First recorded session for this exercise.'}
         </div>
       </div>
@@ -131,6 +136,11 @@ export default function StandardExerciseCompletionForm({ exercise, patient, onSu
       <div className="space-y-2">
         {sets.map((set, index) => (
           <div key={set.set_number} className="rounded-2xl border border-white/[0.08] bg-[#171719] p-3">
+            {prescribed && (
+              <p className="mb-2 text-xs text-zinc-400">
+                {describeSetPrescription(getSetPrescription(exercise, index))}
+              </p>
+            )}
             <div className="grid grid-cols-[auto_1fr_1fr_auto] items-end gap-2">
               <span className="pb-2 text-xs font-bold text-zinc-500">#{index + 1}</span>
               <label className="space-y-1 text-[11px] text-zinc-400">

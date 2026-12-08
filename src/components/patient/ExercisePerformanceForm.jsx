@@ -1,3 +1,4 @@
+import { describeSetPrescription, getPrescribedLoadKg, getSetCount, getSetPrescription } from '@/lib/setPrescription';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AlertTriangle, CheckCircle2, Dumbbell, History, Plus, Trash2 } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
@@ -8,19 +9,25 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { parsePrescriptionReps, rirToRpe, summariseWorkingSets } from '@/lib/trainingMetrics';
 
-const makeSet = (setNumber, exercise) => ({
-  set_number: setNumber,
-  completed: true,
-  reps: parsePrescriptionReps(exercise?.reps),
-  external_load: Number.parseFloat(exercise?.weight) || 0,
-  rir: 3,
-  set_rpe: 7,
-  hold_seconds: Number.parseFloat(exercise?.hold || exercise?.duration) || 0,
-  technique_acceptable: true,
-  rom_acceptable: true,
-  pain_limited: false,
-  notes: '',
-});
+const makeSet = (setNumber, exercise) => {
+  const index = setNumber - 1;
+  const target = getSetPrescription(exercise, index);
+  const requestedRir = target.rir?.trim() ? Number(target.rir) : NaN;
+  const rir = target.to_failure ? 0 : Number.isFinite(requestedRir) ? Math.min(4, Math.max(0, Math.round(requestedRir))) : 3;
+  return {
+    set_number: setNumber,
+    completed: true,
+    reps: target.to_failure ? 0 : parsePrescriptionReps(target.reps),
+    external_load: getPrescribedLoadKg(exercise, index),
+    rir,
+    set_rpe: rirToRpe(rir),
+    hold_seconds: Number.parseFloat(target.hold || target.duration) || 0,
+    technique_acceptable: true,
+    rom_acceptable: true,
+    pain_limited: false,
+    notes: '',
+  };
+};
 
 const latestSetSummary = (log) => {
   const sets = (log?.working_sets || []).filter((set) => set.completed !== false);
@@ -35,8 +42,11 @@ const latestSetSummary = (log) => {
 };
 
 export default function ExercisePerformanceForm({ exercise, patient, onSubmit, isSaving = false }) {
-  const plannedSetCount = Math.min(10, Math.max(1, Number(exercise?.sets) || 1));
-  const isIsometric = Number.parseFloat(exercise?.hold || exercise?.duration) > 0;
+  const prescribed = Boolean(exercise?.set_prescriptions?.length);
+  const plannedSetCount = prescribed ? getSetCount(exercise) : Math.min(10, getSetCount(exercise));
+  const isIsometric = prescribed
+    ? exercise.set_prescriptions.every((set) => Number.parseFloat(set.hold || set.duration) > 0 && !set.reps && !set.to_failure)
+    : Number.parseFloat(exercise?.hold || exercise?.duration) > 0;
   const side = exercise?.side || 'not_applicable';
   const [workingSets, setWorkingSets] = useState(
     Array.from({ length: plannedSetCount }, (_, index) => makeSet(index + 1, exercise)),
@@ -61,7 +71,7 @@ export default function ExercisePerformanceForm({ exercise, patient, onSubmit, i
   const previousSummary = latestSetSummary(previousLog);
 
   useEffect(() => {
-    if (!previousLog?.working_sets?.length || hydratedFromPrevious.current) return;
+    if (prescribed || !previousLog?.working_sets?.length || hydratedFromPrevious.current) return;
     hydratedFromPrevious.current = true;
     const completedPrevious = previousLog.working_sets.filter((set) => set.completed !== false);
     setWorkingSets((current) => current.map((set, index) => {
@@ -76,7 +86,7 @@ export default function ExercisePerformanceForm({ exercise, patient, onSubmit, i
         hold_seconds: Number(prior.hold_seconds) || set.hold_seconds,
       };
     }));
-  }, [previousLog]);
+  }, [previousLog, prescribed]);
 
   const movementType = isIsometric
     ? 'isometric'
@@ -174,7 +184,7 @@ export default function ExercisePerformanceForm({ exercise, patient, onSubmit, i
           <div className="min-w-0 flex-1">
             <h3 className="font-bold text-white">{exercise?.name}</h3>
             <p className="mt-1 text-xs text-zinc-400">
-              {exercise?.sets || plannedSetCount} sets · {exercise?.reps || (isIsometric ? exercise?.hold : 'record reps')}
+              {plannedSetCount} sets{!prescribed && ' · ' + (exercise?.reps || (isIsometric ? exercise?.hold : 'record reps'))}
             </p>
           </div>
         </div>
@@ -199,6 +209,11 @@ export default function ExercisePerformanceForm({ exercise, patient, onSubmit, i
       <div className="space-y-2">
         {workingSets.map((set, index) => (
           <div key={set.set_number} className="rounded-2xl border border-white/[0.08] bg-[#171719] p-3">
+            {prescribed && (
+              <p className="mb-2 text-xs text-zinc-400">
+                {describeSetPrescription(getSetPrescription(exercise, index))}
+              </p>
+            )}
             <div className="grid grid-cols-[auto_1fr_1fr_1fr_auto] items-end gap-2">
               <label className="pb-2 text-xs font-bold text-zinc-500">#{index + 1}</label>
               <label className="space-y-1 text-[11px] text-zinc-400">
