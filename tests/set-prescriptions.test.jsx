@@ -27,10 +27,10 @@ describe('set prescriptions', () => {
     expect(exercise.set_prescriptions.map((set) => set.reps)).toEqual(['10', '10', '10']);
     expect(exercise.set_prescriptions[0]).not.toBe(exercise.set_prescriptions[1]);
 
-    const secondSet = findControl(render(), (element) => element.type === 'fieldset' &&
+    const secondSet = () => findControl(render(), (element) => element.type === 'fieldset' &&
       Children.toArray(element.props.children)[0].props.children === 'Set 2');
-    findControl(secondSet, (element) => element.props.placeholder === '20 kg').props.onChange({ target: { value: '25 kg' } });
-    findControl(secondSet, (element) => element.props.type === 'checkbox').props.onChange({ target: { checked: true } });
+    findControl(secondSet(), (element) => element.props.placeholder === '20 kg').props.onChange({ target: { value: '25 kg' } });
+    findControl(secondSet(), (element) => element.props.type === 'checkbox').props.onChange({ target: { checked: true } });
     expect(exercise.set_prescriptions.map((set) => set.weight)).toEqual(['20 kg', '25 kg', '20 kg']);
     expect(describeExerciseSets(exercise)[1]).toBe('Set 2 · To failure · Weight 25 kg · Tempo 3-1-1-0 · Rest 90 s');
 
