@@ -162,6 +162,14 @@ export default function CreatePlan() {
         const exercises = p.exercises || [];
         const duration = p.duration_weeks || 2;
         
+        if (p.weeks?.length) {
+          return {
+            ...structuredClone(p),
+            phase_number: i + 1,
+            status: i === 0 ? 'active' : 'pending',
+          };
+        }
+
         // Create weeks structure
         const weeks = Array.from({ length: duration }, (_, weekIdx) => {
           const dailySchedule = [
@@ -226,7 +234,8 @@ export default function CreatePlan() {
           description: p.description,
           duration_weeks: p.duration_weeks,
           exit_criteria: p.exit_criteria,
-          exercises: p.exercises
+          exercises: p.exercises,
+          weeks: p.weeks,
         }))
       };
 
@@ -658,7 +667,7 @@ For each exercise set tracking_mode to basic, standard or performance. Basic pla
             category: 'functional',
             body_part: 'full_body',
             difficulty_level: 'intermediate',
-            default_sets: exercise.sets || 3,
+            default_sets: Number(exercise.sets) || 3,
             default_reps: exercise.reps || '10',
             default_frequency: exercise.frequency || 'Daily',
             video_url: exercise.video_url || ''

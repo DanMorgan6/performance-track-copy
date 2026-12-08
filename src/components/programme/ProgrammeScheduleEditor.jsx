@@ -45,6 +45,7 @@ function normalizeDaySchedule(schedule) {
       blocks: exercises.length > 0 ? [{
         type: 'straight',
         exercises: exercises.map(ex => ({
+          ...ex,
           name: ex.name || '',
           sets: String(ex.sets || 3),
           reps: ex.reps || '10',
@@ -69,7 +70,7 @@ function denormalizeDaySchedule(weekDays) {
   return weekDays.map(day => {
     const exercises = [];
     (day.blocks || []).forEach(block => {
-      (block.exercises || []).forEach(ex => exercises.push(ex));
+      (block.exercises || []).forEach(ex => exercises.push({ ...ex, sets: Number(ex.sets) || 3 }));
     });
     return {
       day: day.day,

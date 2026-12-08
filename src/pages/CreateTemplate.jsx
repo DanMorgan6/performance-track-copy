@@ -474,7 +474,7 @@ Create a comprehensive rehabilitation template with 3-5 phases. Each phase shoul
             category: 'functional',
             body_part: 'full_body',
             difficulty_level: 'intermediate',
-            default_sets: ex.sets || 3,
+            default_sets: Number(ex.sets) || 3,
             default_reps: ex.reps || '10',
             default_frequency: ex.frequency || 'Daily',
             video_url: ex.video_url || ''

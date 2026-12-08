@@ -64,6 +64,45 @@
                 ],
                 "default": "inherit",
                 "description": "Optional exercise-level override of the plan monitoring level."
+              },
+              "set_prescriptions": {
+                "type": "array",
+                "description": "One prescription shared by all sets, or one prescription per set in order.",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "reps": {
+                      "type": "string"
+                    },
+                    "weight": {
+                      "type": "string"
+                    },
+                    "percent_1rm": {
+                      "type": "string"
+                    },
+                    "rir": {
+                      "type": "string"
+                    },
+                    "tempo": {
+                      "type": "string"
+                    },
+                    "hold": {
+                      "type": "string"
+                    },
+                    "rest": {
+                      "type": "string"
+                    },
+                    "duration": {
+                      "type": "string"
+                    },
+                    "rpe": {
+                      "type": "string"
+                    },
+                    "to_failure": {
+                      "type": "boolean"
+                    }
+                  }
+                }
               }
             },
             "type": "object"

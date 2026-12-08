@@ -1,3 +1,4 @@
+import SetPrescriptionEditor from '@/components/plan/SetPrescriptionEditor';
 import React, { useState } from 'react';
 import { GripVertical, Trash2, Copy, ChevronDown, ChevronUp, RefreshCw, Unlink, MoreVertical } from 'lucide-react';
 import { Droppable } from '@hello-pangea/dnd';
@@ -49,28 +50,16 @@ function ExerciseRow({ exercise, index, blockType, blockLabel, onUpdate, onRemov
       <div className="flex-1 min-w-0 space-y-2">
         <Input
           value={exercise.name || ''}
-          onChange={(e) => onUpdate('name', e.target.value)}
+          onChange={(e) => onUpdate({ name: e.target.value })}
           placeholder="Exercise name..."
           className="h-7 text-xs rounded-lg border-slate-200"
         />
-        <div className="grid grid-cols-6 gap-1">
-          {[['sets', 'Sets'], ['reps', 'Reps'], ['hold', 'Hold'], ['weight', 'Weight'], ['tempo', 'Tempo'], ['rest', 'Rest']].map(([field, label]) => (
-            <div key={field} className="space-y-0.5">
-              <span className="text-[9px] text-slate-400 font-medium">{label}</span>
-              <Input
-                value={exercise[field] || ''}
-                onChange={(e) => onUpdate(field, e.target.value)}
-                placeholder="—"
-                className="h-6 text-[10px] px-1.5 rounded border-slate-200"
-              />
-            </div>
-          ))}
-        </div>
+        <SetPrescriptionEditor exercise={exercise} onChange={onUpdate} />
         <label className="flex items-center gap-2 text-[10px] text-slate-500">
           Patient logging
           <select
             value={exercise.tracking_mode || 'inherit'}
-            onChange={(e) => onUpdate('tracking_mode', e.target.value)}
+            onChange={(e) => onUpdate({ tracking_mode: e.target.value })}
             className="h-7 flex-1 rounded-lg border border-slate-200 bg-white px-2 text-[10px] text-slate-700"
           >
             <option value="inherit">Use plan default</option>
@@ -113,9 +102,9 @@ export default function SessionBlock({ block, blockIndex, totalBlocks, onUpdate,
     onUpdate({ ...block, exercises: [...(block.exercises || []), { name: '', sets: '3', reps: '10', hold: '', tempo: '', rest: '60s', tracking_mode: 'inherit' }] });
   };
 
-  const updateExercise = (exIdx, field, value) => {
+  const updateExercise = (exIdx, changes) => {
     const exercises = [...(block.exercises || [])];
-    exercises[exIdx] = { ...exercises[exIdx], [field]: value };
+    exercises[exIdx] = { ...exercises[exIdx], ...changes };
     onUpdate({ ...block, exercises });
   };
 
@@ -260,7 +249,7 @@ export default function SessionBlock({ block, blockIndex, totalBlocks, onUpdate,
                     index={exIdx}
                     blockType={block.type}
                     blockLabel={blockLabel}
-                    onUpdate={(field, val) => updateExercise(exIdx, field, val)}
+                    onUpdate={(changes) => updateExercise(exIdx, changes)}
                     onRemove={() => removeExercise(exIdx)}
                     onDuplicate={() => duplicateExercise(exIdx)}
                     onMoveUp={() => moveExercise(exIdx, -1)}

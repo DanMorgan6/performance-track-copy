@@ -1,3 +1,4 @@
+import SetPrescriptionEditor from '@/components/plan/SetPrescriptionEditor';
 import React, { useEffect, useState } from 'react';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -128,10 +129,10 @@ export default function BasicProgramBuilder({
     });
   };
 
-  const updateExercise = (index, field, value) => {
+  const updateExercise = (index, changes) => {
     const bundle = planData.basic_config?.exercise_bundle || [];
     const updated = [...bundle];
-    updated[index] = { ...updated[index], [field]: value };
+    updated[index] = { ...updated[index], ...changes };
     setPlanData({
       ...planData,
       basic_config: {
@@ -268,72 +269,13 @@ export default function BasicProgramBuilder({
                 </Button>
               </div>
               
-              <div className="grid grid-cols-3 gap-3">
-                <div className="space-y-1">
-                  <label className="text-xs text-slate-500">Sets</label>
-                  <Input
-                    type="number"
-                    min="1"
-                    value={exercise.sets || 3}
-                    onChange={(e) => updateExercise(idx, 'sets', parseInt(e.target.value))}
-                    className="h-8 text-sm rounded-lg"
-                  />
-                </div>
-                <div className="space-y-1">
-                  <label className="text-xs text-slate-500">Reps</label>
-                  <Input
-                    value={exercise.reps || '10'}
-                    onChange={(e) => updateExercise(idx, 'reps', e.target.value)}
-                    placeholder="10 or 30s"
-                    className="h-8 text-sm rounded-lg"
-                  />
-                </div>
-                <div className="space-y-1">
-                  <label className="text-xs text-slate-500">Weight</label>
-                  <Input
-                    value={exercise.weight || ''}
-                    onChange={(e) => updateExercise(idx, 'weight', e.target.value)}
-                    placeholder="kg/lbs"
-                    className="h-8 text-sm rounded-lg"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-3 gap-3">
-                <div className="space-y-1">
-                  <label className="text-xs text-slate-500">Hold</label>
-                  <Input
-                    value={exercise.hold || ''}
-                    onChange={(e) => updateExercise(idx, 'hold', e.target.value)}
-                    placeholder="Duration"
-                    className="h-8 text-sm rounded-lg"
-                  />
-                </div>
-                <div className="space-y-1">
-                  <label className="text-xs text-slate-500">Tempo</label>
-                  <Input
-                    value={exercise.tempo || ''}
-                    onChange={(e) => updateExercise(idx, 'tempo', e.target.value)}
-                    placeholder="2-1-3"
-                    className="h-8 text-sm rounded-lg"
-                  />
-                </div>
-                <div className="space-y-1">
-                  <label className="text-xs text-slate-500">Rest</label>
-                  <Input
-                    value={exercise.rest || ''}
-                    onChange={(e) => updateExercise(idx, 'rest', e.target.value)}
-                    placeholder="60s"
-                    className="h-8 text-sm rounded-lg"
-                  />
-                </div>
-              </div>
+              <SetPrescriptionEditor exercise={exercise} onChange={(changes) => updateExercise(idx, changes)} />
 
               <div className="space-y-1">
                 <label className="text-xs text-slate-500">Patient logging</label>
                 <select
                   value={exercise.tracking_mode || 'inherit'}
-                  onChange={(e) => updateExercise(idx, 'tracking_mode', e.target.value)}
+                  onChange={(e) => updateExercise(idx, { tracking_mode: e.target.value })}
                   className="w-full rounded-lg border border-slate-200 bg-white px-2 py-2 text-sm text-slate-700"
                 >
                   <option value="inherit">Use plan default (simple completion)</option>
@@ -345,7 +287,7 @@ export default function BasicProgramBuilder({
 
               <textarea
                 value={exercise.load_notes || ''}
-                onChange={(e) => updateExercise(idx, 'load_notes', e.target.value)}
+                onChange={(e) => updateExercise(idx, { load_notes: e.target.value })}
                 placeholder="Load/technique notes..."
                 className="w-full p-2 text-sm border border-slate-200 rounded-lg resize-none"
                 rows="2"

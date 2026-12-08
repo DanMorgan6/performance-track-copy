@@ -56,6 +56,45 @@
                 },
                 "video_url": {
                   "type": "string"
+                },
+                "set_prescriptions": {
+                  "type": "array",
+                  "description": "One prescription shared by all sets, or one prescription per set in order.",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "reps": {
+                        "type": "string"
+                      },
+                      "weight": {
+                        "type": "string"
+                      },
+                      "percent_1rm": {
+                        "type": "string"
+                      },
+                      "rir": {
+                        "type": "string"
+                      },
+                      "tempo": {
+                        "type": "string"
+                      },
+                      "hold": {
+                        "type": "string"
+                      },
+                      "rest": {
+                        "type": "string"
+                      },
+                      "duration": {
+                        "type": "string"
+                      },
+                      "rpe": {
+                        "type": "string"
+                      },
+                      "to_failure": {
+                        "type": "boolean"
+                      }
+                    }
+                  }
                 }
               },
               "type": "object"
@@ -119,7 +158,10 @@
                                     "type": "string"
                                   },
                                   "sets": {
-                                    "type": "string"
+                                    "type": [
+                                      "string",
+                                      "number"
+                                    ]
                                   },
                                   "tempo": {
                                     "type": "string"
@@ -129,6 +171,45 @@
                                   },
                                   "weight": {
                                     "type": "string"
+                                  },
+                                  "set_prescriptions": {
+                                    "type": "array",
+                                    "description": "One prescription shared by all sets, or one prescription per set in order.",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "reps": {
+                                          "type": "string"
+                                        },
+                                        "weight": {
+                                          "type": "string"
+                                        },
+                                        "percent_1rm": {
+                                          "type": "string"
+                                        },
+                                        "rir": {
+                                          "type": "string"
+                                        },
+                                        "tempo": {
+                                          "type": "string"
+                                        },
+                                        "hold": {
+                                          "type": "string"
+                                        },
+                                        "rest": {
+                                          "type": "string"
+                                        },
+                                        "duration": {
+                                          "type": "string"
+                                        },
+                                        "rpe": {
+                                          "type": "string"
+                                        },
+                                        "to_failure": {
+                                          "type": "boolean"
+                                        }
+                                      }
+                                    }
                                   }
                                 },
                                 "type": "object"
@@ -189,7 +270,10 @@
                               "type": "string"
                             },
                             "sets": {
-                              "type": "number"
+                              "type": [
+                                "number",
+                                "string"
+                              ]
                             },
                             "tempo": {
                               "type": "string"
@@ -199,6 +283,45 @@
                             },
                             "weight": {
                               "type": "string"
+                            },
+                            "set_prescriptions": {
+                              "type": "array",
+                              "description": "One prescription shared by all sets, or one prescription per set in order.",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "reps": {
+                                    "type": "string"
+                                  },
+                                  "weight": {
+                                    "type": "string"
+                                  },
+                                  "percent_1rm": {
+                                    "type": "string"
+                                  },
+                                  "rir": {
+                                    "type": "string"
+                                  },
+                                  "tempo": {
+                                    "type": "string"
+                                  },
+                                  "hold": {
+                                    "type": "string"
+                                  },
+                                  "rest": {
+                                    "type": "string"
+                                  },
+                                  "duration": {
+                                    "type": "string"
+                                  },
+                                  "rpe": {
+                                    "type": "string"
+                                  },
+                                  "to_failure": {
+                                    "type": "boolean"
+                                  }
+                                }
+                              }
                             }
                           },
                           "type": "object"

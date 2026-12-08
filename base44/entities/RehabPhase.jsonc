@@ -96,6 +96,45 @@
               "performance"
             ],
             "default": "inherit"
+          },
+          "set_prescriptions": {
+            "type": "array",
+            "description": "One prescription shared by all sets, or one prescription per set in order.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "reps": {
+                  "type": "string"
+                },
+                "weight": {
+                  "type": "string"
+                },
+                "percent_1rm": {
+                  "type": "string"
+                },
+                "rir": {
+                  "type": "string"
+                },
+                "tempo": {
+                  "type": "string"
+                },
+                "hold": {
+                  "type": "string"
+                },
+                "rest": {
+                  "type": "string"
+                },
+                "duration": {
+                  "type": "string"
+                },
+                "rpe": {
+                  "type": "string"
+                },
+                "to_failure": {
+                  "type": "boolean"
+                }
+              }
+            }
           }
         },
         "type": "object"
@@ -240,7 +279,10 @@
                         "type": "string"
                       },
                       "sets": {
-                        "type": "number"
+                        "type": [
+                          "number",
+                          "string"
+                        ]
                       },
                       "superset_group": {
                         "type": "string"
@@ -266,6 +308,45 @@
                           "performance"
                         ],
                         "default": "inherit"
+                      },
+                      "set_prescriptions": {
+                        "type": "array",
+                        "description": "One prescription shared by all sets, or one prescription per set in order.",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "reps": {
+                              "type": "string"
+                            },
+                            "weight": {
+                              "type": "string"
+                            },
+                            "percent_1rm": {
+                              "type": "string"
+                            },
+                            "rir": {
+                              "type": "string"
+                            },
+                            "tempo": {
+                              "type": "string"
+                            },
+                            "hold": {
+                              "type": "string"
+                            },
+                            "rest": {
+                              "type": "string"
+                            },
+                            "duration": {
+                              "type": "string"
+                            },
+                            "rpe": {
+                              "type": "string"
+                            },
+                            "to_failure": {
+                              "type": "boolean"
+                            }
+                          }
+                        }
                       }
                     },
                     "type": "object"
@@ -279,6 +360,61 @@
                     "conditioning"
                   ],
                   "type": "string"
+                },
+                "blocks": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "exercises": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "set_prescriptions": {
+                              "type": "array",
+                              "description": "One prescription shared by all sets, or one prescription per set in order.",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "reps": {
+                                    "type": "string"
+                                  },
+                                  "weight": {
+                                    "type": "string"
+                                  },
+                                  "percent_1rm": {
+                                    "type": "string"
+                                  },
+                                  "rir": {
+                                    "type": "string"
+                                  },
+                                  "tempo": {
+                                    "type": "string"
+                                  },
+                                  "hold": {
+                                    "type": "string"
+                                  },
+                                  "rest": {
+                                    "type": "string"
+                                  },
+                                  "duration": {
+                                    "type": "string"
+                                  },
+                                  "rpe": {
+                                    "type": "string"
+                                  },
+                                  "to_failure": {
+                                    "type": "boolean"
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
                 }
               },
               "type": "object"
