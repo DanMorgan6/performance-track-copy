@@ -142,7 +142,8 @@ function renderWeekGrid(week, wi) {
               // Legacy exercises only (no blocks)
               contentHTML += `<ul class="day-ex-list">`;
               legacyExercises.forEach(ex => {
-                contentHTML += `<li>${ex.name}${ex.sets ? ` <span class="ex-mini">${ex.sets}×${ex.reps || ''}</span>` : ''}</li>`;
+                const prescription = renderSetPrescriptionHtml(ex);
+                contentHTML += `<li>${ex.name}${prescription || ex.sets ? ` <span class="ex-mini">${prescription || `${ex.sets}×${ex.reps || ''}`}</span>` : ''}</li>`;
               });
               contentHTML += `</ul>`;
             }
