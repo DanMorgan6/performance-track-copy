@@ -26,7 +26,7 @@ function BlockEditor({ draft, setDraft, plans, saving, error, onSave, onDelete, 
 
   return (
     <Dialog open onOpenChange={(open) => { if (!open && !saving) onClose(); }}>
-      <DialogContent className="max-h-[90dvh] overflow-y-auto border-white/10 bg-[#1c1b22] text-white">
+      <DialogContent className="performance-shell max-h-[90dvh] overflow-y-auto border-white/10 bg-[#1c1b22] text-white">
         <DialogHeader>
           <DialogTitle>{draft.id ? 'Edit training block' : 'Add training block'}</DialogTitle>
           <DialogDescription className="text-zinc-300">Blocks start on the Monday of the selected week.</DialogDescription>
@@ -131,7 +131,7 @@ export default function PeriodisationTab({ patient, plans, activePlan }) {
       }
       if (kind === 'undo') {
         const [latest] = await entity.filter({ ...scope, id: block.id });
-        if (latest?.week_start !== block.week_start || latest?.duration_weeks !== block.duration_weeks) {
+        if (!latest || latest.week_start !== block.week_start || latest?.duration_weeks !== block.duration_weeks) {
           throw new Error('The block changed after your move. Refresh the roadmap before moving it again.');
         }
       }
@@ -156,7 +156,7 @@ export default function PeriodisationTab({ patient, plans, activePlan }) {
       setDraft(null);
       queryClient.invalidateQueries({ queryKey });
     },
-    onError: (failure, { kind }) => setError(kind === 'undo' && failure.message.startsWith('The block changed')
+    onError: (failure, { kind }) => setError(kind === 'undo' && failure?.message?.startsWith('The block changed')
       ? failure.message : 'Could not save the change. Please try again.'),
   });
 
@@ -175,7 +175,7 @@ export default function PeriodisationTab({ patient, plans, activePlan }) {
 
   function undoMove() {
     const block = blocks.find(({ id }) => id === lastMove?.id);
-    if (block?.week_start !== lastMove?.to || block?.duration_weeks !== lastMove?.duration) {
+    if (!lastMove || !block || block.week_start !== lastMove.to || block.duration_weeks !== lastMove.duration) {
       setError('The block changed after your move. Refresh the roadmap before moving it again.');
       setLastMove(null);
       return;

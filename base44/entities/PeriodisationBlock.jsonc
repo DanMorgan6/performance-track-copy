@@ -31,7 +31,7 @@
       "type": "string"
     },
     "review_date": {
-      "type": "string",
+      "type": ["string", "null"],
       "format": "date"
     },
     "plan_id": {
