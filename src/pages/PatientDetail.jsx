@@ -44,6 +44,7 @@ import RehabPlanPDFButton from "@/components/reports/RehabPlanPDFButton";
 import SaveTemplateDialog from "@/components/reports/SaveTemplateDialog";
 import EditPatientDialog from "@/components/patient/EditPatientDialog";
 import AssessmentsTab from "@/components/patientdetail/AssessmentsTab";
+import PeriodisationTab from "@/components/patientdetail/PeriodisationTab";
 import PatientWorkspaceNav from "@/components/patientdetail/PatientWorkspaceNav";
 import CriteriaLedPhaseRibbon from "@/components/patientdetail/CriteriaLedPhaseRibbon";
 import LoadRecoveryPanel from "@/components/patientdetail/LoadRecoveryPanel";
@@ -302,6 +303,9 @@ export default function PatientDetail() {
       const patientPlans = await base44.entities.RehabPlan.filter({ patient_id: patientId });
       for (const plan of patientPlans) {
         await base44.entities.RehabPlan.delete(plan.id);
+      }
+      if (patient?.clinic_id) {
+        await base44.entities.PeriodisationBlock.deleteMany({ patient_id: patientId, clinic_id: patient.clinic_id });
       }
       // Then delete the patient
       await base44.entities.Patient.delete(patientId);
@@ -810,7 +814,7 @@ Your Rehabilitation Team`;
         {/* Two-Column Layout with Tabs */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 lg:gap-8">
           {/* Main Column (Left) - 2/3 width */}
-          <div className="lg:col-span-2 space-y-6">
+          <div className={cn('min-w-0 space-y-6', activePatientTab === 'periodisation' ? 'lg:col-span-3' : 'lg:col-span-2')}>
             {/* Tabs for Content */}
             <Tabs value={activePatientTab} onValueChange={setActivePatientTab} className="w-full">
               <PatientWorkspaceNav activeTab={activePatientTab} onChange={setActivePatientTab} />
@@ -833,6 +837,10 @@ Your Rehabilitation Team`;
                     setSelectedPhase(currentPhase);
                   }}
                 />
+              </TabsContent>
+
+              <TabsContent value="periodisation" className="mt-6 mx-3 lg:mx-0">
+                <PeriodisationTab key={patientId} patient={patient} plans={plans} activePlan={activePlan} />
               </TabsContent>
 
               <TabsContent value="calendar" className="mt-6 mx-3 lg:mx-0">
@@ -1716,7 +1724,7 @@ Your Rehabilitation Team`;
                </div>
 
                {/* Secondary Column (Right) - 1/3 width - Quick Status Cards */}
-               <div className="lg:col-span-1 space-y-6">
+               <div className={cn('lg:col-span-1 space-y-6', activePatientTab === 'periodisation' && 'hidden')}>
               {/* Active Plan Status Card */}
               {activePlan && (
               <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-6">

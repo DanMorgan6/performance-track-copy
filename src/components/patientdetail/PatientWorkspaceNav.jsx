@@ -21,6 +21,7 @@ const WORKSPACE_GROUPS = [
     icon: ClipboardList,
     tabs: [
       { id: 'plan', label: 'Plan & phases' },
+      { id: 'periodisation', label: 'Periodisation' },
       { id: 'calendar', label: 'Calendar' },
       { id: 'exercises', label: 'Exercise log' }
     ]
