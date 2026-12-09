@@ -21,6 +21,7 @@ import { cn } from "@/lib/utils";
 import { isPractitioner } from '@/lib/roles';
 import ExerciseThumbnail from "@/components/exercise/ExerciseThumbnail";
 import ExerciseVideoPreview from "@/components/exercise/ExerciseVideoPreview";
+import { getVideoPreview } from "@/lib/videoPreview";
 import {
   Dialog,
   DialogContent,
@@ -647,6 +648,17 @@ Return format: {"exercise_id": "body_part", ...}`,
                 <div className="w-12 h-12 rounded-xl overflow-hidden flex-shrink-0 bg-slate-100">
                   {exercise.thumbnail_url ? (
                     <img src={exercise.thumbnail_url} alt={exercise.name} className="w-full h-full object-cover" />
+                  ) : getVideoPreview(exercise.video_url)?.type === 'image' ? (
+                    <img src={getVideoPreview(exercise.video_url).src} alt={exercise.name} className="w-full h-full object-cover" />
+                  ) : getVideoPreview(exercise.video_url)?.type === 'video' ? (
+                    <video
+                      src={`${getVideoPreview(exercise.video_url).src}#t=0.1`}
+                      muted
+                      playsInline
+                      preload="metadata"
+                      className="w-full h-full object-cover pointer-events-none"
+                      aria-label={exercise.name}
+                    />
                   ) : (
                     <div className="w-full h-full flex items-center justify-center">
                       <Dumbbell className="w-5 h-5 text-slate-400" />
